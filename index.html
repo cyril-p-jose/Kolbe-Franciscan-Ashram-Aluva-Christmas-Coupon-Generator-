@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Coupon A4 Print Generator — Kolbe Franciscan Ashram, Aluva</title>
+  <!-- Tailwind CSS for responsive UI controls -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for crisp serif parish headings and readable numbers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+ 
+  <style>
+    /* Base typography & box-sizing */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #e5e7eb;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* A4 Sheet Preview Styling on Screen (Default Portrait) */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background-color: #ffffff;
+      color: #000000;
+      padding: 8mm;
+      margin: 0 auto 24px auto;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+      display: grid;
+      overflow: hidden;
+      position: relative;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Landscape A4 dimensions */
+    .a4-sheet.landscape {
+      width: 297mm;
+      height: 210mm;
+    }
+
+    /* Individual Coupon Cell */
+    .coupon-cell {
+      background-color: #ffffff;
+      color: #000000;
+      display: flex;
+      flex-direction: column;
+      padding: 1.2mm 2mm;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Border styles for cutting */
+    .border-dashed-cut {
+      border: 0.35mm dashed #000000;
+    }
+
+    .border-solid-cut {
+      border: 0.45mm solid #000000;
+    }
+
+    /* Top Two-Line Parish Header */
+    .coupon-parish-header {
+      font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 700;
+      text-align: center;
+      color: #000000;
+      line-height: 1.02;
+      letter-spacing: 0.01em;
+      border-bottom: 0.25mm solid #000000;
+      padding-bottom: 0.5mm;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .coupon-parish-line1 {
+      display: block;
+    }
+
+    .coupon-parish-line2 {
+      display: block;
+      font-size: 0.94em;
+      letter-spacing: 0.04em;
+      margin-top: 0.1mm;
+    }
+
+    /* Main Body below header: Left centered Crib Sketch + Right stacked text */
+    .coupon-body-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5mm;
+      flex: 1;
+      min-height: 0;
+      padding-top: 0.4mm;
+    }
+
+    /* Leftmost Crib Sketch centered vertically in the height below the main heading */
+    .crib-sketch-box {
+      width: 31%;
+      height: 100%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Uploaded ./crib-sketch.png in exact original color and full quality */
+    .crib-sketch-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center center;
+      display: block;
+      filter: none;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: high-quality;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Right side stacked lines: Christmas Coupon, Number, Greeting */
+    .coupon-right-stack {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      text-align: center;
+      min-width: 0;
+      padding: 0;
+    }
+
+    .coupon-title-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.0;
+      letter-spacing: 0.01em;
+    }
+
+    .coupon-number-text {
+      font-family: 'Inter', Arial, sans-serif;
+      font-weight: 800;
+      color: #000000;
+      line-height: 1.0;
+      letter-spacing: 0.02em;
+    }
+
+    .coupon-footer-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.04;
+      border-top: 0.2mm solid #000000;
+      padding-top: 0.3mm;
+      width: 100%;
+    }
+
+    /* Responsive preview wrapper for smaller screens */
+    .preview-scroll-container {
+      width: 100%;
+      overflow-x: auto;
+      padding: 20px 12px 48px 12px;
+    }
+
+    @media print {
+      html, body {
+        background-color: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .preview-scroll-container {
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      #sheetsContainer {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .a4-sheet {
+        margin: 0 !important;
+        padding: 8mm !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .crib-sketch-img {
+        filter: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .a4-sheet.portrait {
+        width: 210mm !important;
+        height: 297mm !important;
+      }
+
+      .a4-sheet.landscape {
+        width: 297mm !important;
+        height: 210mm !important;
+      }
+
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+  <!-- Dynamic @page orientation rule updated via JS -->
+  <style id="dynamicPageOrientation">
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Control Panel (Hidden during Print) -->
+  <header class="no-print sticky top-0 z-30 bg-white border-b border-gray-300 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <!-- Title & Primary Print Action -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-200">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">
+            Christmas Coupon A4 Print Generator
+          </h1>
+          <p class="text-xs sm:text-sm text-gray-700">
+            Kolbe Franciscan Ashram, Aluva &bull; A4 Print Layout
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="generateBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-lg border border-gray-900 bg-white text-gray-900 font-semibold text-sm hover:bg-gray-100 active:scale-[0.99] transition cursor-pointer"
+          >
+            Generate Preview
+          </button>
+          <button
+            id="printBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-lg bg-black text-white font-semibold text-sm hover:bg-gray-800 active:scale-[0.99] transition flex items-center gap-2 shadow-sm cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print A4 Sheets
+          </button>
+        </div>
+      </div>
+
+      <!-- Inputs Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 pt-4">
+        <!-- Starting Number -->
+        <div>
+          <label for="startNum" class="block text-xs font-semibold text-gray-700 mb-1">
+            Starting Number
+          </label>
+          <input
+            id="startNum"
+            type="number"
+            min="0"
+            max="99999"
+            value="1"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900 focus:outline-none focus:border-black"
+          />
+        </div>
+
+        <!-- Ending Number -->
+        <div>
+          <label for="endNum" class="block text-xs font-semibold text-gray-700 mb-1">
+            Ending Number
+          </label>
+          <input
+            id="endNum"
+            type="number"
+            min="0"
+            max="99999"
+            value="24"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900 focus:outline-none focus:border-black"
+          />
+        </div>
+
+        <!-- Rows per A4 Sheet -->
+        <div>
+          <label for="rowsPerSheet" class="block text-xs font-semibold text-gray-700 mb-1">
+            Rows per A4 Sheet
+          </label>
+          <input
+            id="rowsPerSheet"
+            type="number"
+            min="1"
+            max="12"
+            value="4"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900 focus:outline-none focus:border-black"
+          />
+        </div>
+
+        <!-- Columns per A4 Sheet -->
+        <div>
+          <label for="colsPerSheet" class="block text-xs font-semibold text-gray-700 mb-1">
+            Columns per A4 Sheet
+          </label>
+          <input
+            id="colsPerSheet"
+            type="number"
+            min="1"
+            max="6"
+            value="2"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900 focus:outline-none focus:border-black"
+          />
+        </div>
+
+        <!-- Print Orientation -->
+        <div>
+          <label for="orientation" class="block text-xs font-semibold text-gray-700 mb-1">
+            Print Orientation
+          </label>
+          <select
+            id="orientation"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-900 bg-white focus:outline-none focus:border-black"
+          >
+            <option value="portrait" selected>Portrait (210×297mm)</option>
+            <option value="landscape">Landscape (297×210mm)</option>
+          </select>
+        </div>
+
+        <!-- Number Padding Format -->
+        <div>
+          <label for="padDigits" class="block text-xs font-semibold text-gray-700 mb-1">
+            Number Format
+          </label>
+          <select
+            id="padDigits"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-900 bg-white focus:outline-none focus:border-black"
+          >
+            <option value="0">Plain (1, 2, 3...)</option>
+            <option value="3" selected>3-Digit (001, 002...)</option>
+            <option value="4">4-Digit (0001, 0002...)</option>
+          </select>
+        </div>
+
+        <!-- Cut Line Style -->
+        <div>
+          <label for="borderStyle" class="block text-xs font-semibold text-gray-700 mb-1">
+            Cut Border Style
+          </label>
+          <select
+            id="borderStyle"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-900 bg-white focus:outline-none focus:border-black"
+          >
+            <option value="dashed" selected>Dashed Cut-Lines</option>
+            <option value="solid">Solid Thin Lines</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Status & Live Sheet Summary -->
+      <div class="mt-3 pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div id="summaryBar" class="flex flex-wrap items-center gap-3 text-gray-700 font-medium">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="errorBanner" class="hidden text-red-700 font-semibold bg-red-50 border border-red-200 px-3 py-1 rounded-md">
+          <!-- Validation feedback -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- A4 Sheets Preview Area -->
+  <main class="preview-scroll-container">
+    <div id="sheetsContainer" aria-label="A4 Coupon Print Preview Sheets">
+      <!-- Generated A4 sheets will be injected here -->
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Renders your uploaded ./crib-sketch.png centered in height below the heading
+     * in its exact original color and quality.
+     */
+    function getCribVisualHtml() {
+      return `
+        <img
+          src="./crib-sketch.png"
+          alt="Christmas Crib Sketch"
+          class="crib-sketch-img"
+        />
+      `;
+    }
+
+    /**
+     * Computes enlarged, well-proportioned font sizes across all coupon text elements
+     * so text fills the coupon space cleanly without excess whitespace or clipping.
+     */
+    function getAdaptiveScale(rows, cols, orientation, gapMm) {
+      const sheetWidthMm = orientation === 'landscape' ? 297 : 210;
+      const sheetHeightMm = orientation === 'landscape' ? 210 : 297;
+
+      const usableWidthMm = sheetWidthMm - 16 - gapMm * (cols - 1);
+      const usableHeightMm = sheetHeightMm - 16 - gapMm * (rows - 1);
+
+      const cellWidthMm = usableWidthMm / cols;
+      const cellHeightMm = usableHeightMm / rows;
+
+      // Right text column gets ~67% of cell width (after ~31% crib + gap)
+      const textColWidthMm = cellWidthMm * 0.67;
+      const bodyHeightMm = cellHeightMm * 0.76;
+      const minDimension = Math.min(textColWidthMm * 0.95, bodyHeightMm);
+
+      const parishFontPt = Math.max(10, Math.min(24, Math.min(cellWidthMm * 0.185, cellHeightMm * 0.23)));
+      const titleFontPt = Math.max(12, Math.min(30, minDimension * 0.37));
+      const numberFontPt = Math.max(16, Math.min(44, minDimension * 0.54));
+      const footerFontPt = Math.max(11, Math.min(25, minDimension * 0.31));
+
+      return {
+        parishFontPt: parishFontPt.toFixed(1),
+        titleFontPt: titleFontPt.toFixed(1),
+        numberFontPt: numberFontPt.toFixed(1),
+        footerFontPt: footerFontPt.toFixed(1)
+      };
+    }
+
+    function formatCouponNumber(num, padDigits) {
+      if (padDigits > 0) {
+        return String(num).padStart(padDigits, '0');
+      }
+      return String(num);
+    }
+
+    function updatePrintOrientationCSS(orientation) {
+      const styleTag = document.getElementById('dynamicPageOrientation');
+      if (styleTag) {
+        styleTag.textContent = `
+          @page {
+            size: A4 ${orientation};
+            margin: 0;
+          }
+        `;
+      }
+    }
+
+    function renderSheets() {
+      const startInput = document.getElementById('startNum');
+      const endInput = document.getElementById('endNum');
+      const rowsInput = document.getElementById('rowsPerSheet');
+      const colsInput = document.getElementById('colsPerSheet');
+      const orientationSelect = document.getElementById('orientation');
+      const padSelect = document.getElementById('padDigits');
+      const borderSelect = document.getElementById('borderStyle');
+
+      const sheetsContainer = document.getElementById('sheetsContainer');
+      const summaryBar = document.getElementById('summaryBar');
+      const errorBanner = document.getElementById('errorBanner');
+
+      const startNum = parseInt(startInput.value, 10);
+      const endNum = parseInt(endInput.value, 10);
+      const rows = parseInt(rowsInput.value, 10);
+      const cols = parseInt(colsInput.value, 10);
+      const orientation = orientationSelect.value === 'landscape' ? 'landscape' : 'portrait';
+      const padDigits = parseInt(padSelect.value, 10);
+      const borderClass = borderSelect.value === 'solid' ? 'border-solid-cut' : 'border-dashed-cut';
+
+      // Spacing between coupons (6mm gap)
+      const couponGapMm = 6;
+
+      updatePrintOrientationCSS(orientation);
+
+      errorBanner.classList.add('hidden');
+      errorBanner.textContent = '';
+
+      if (isNaN(startNum) || isNaN(endNum) || startNum < 0 || endNum < 0) {
+        errorBanner.textContent = 'Please enter valid non-negative starting and ending numbers.';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      if (endNum < startNum) {
+        errorBanner.textContent = 'Ending number must be greater than or equal to Starting number.';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      if (isNaN(rows) || rows < 1 || rows > 12 || isNaN(cols) || cols < 1 || cols > 6) {
+        errorBanner.textContent = 'Rows must be between 1–12 and Columns between 1–6.';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      const totalCoupons = endNum - startNum + 1;
+      if (totalCoupons > 2000) {
+        errorBanner.textContent = 'Please generate up to 2,000 coupons at a time for smooth browser printing.';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      const couponsPerSheet = rows * cols;
+      const totalSheets = Math.ceil(totalCoupons / couponsPerSheet);
+      const scale = getAdaptiveScale(rows, cols, orientation, couponGapMm);
+      const cribVisualHtml = getCribVisualHtml();
+      const labelMaxWidthClass = orientation === 'landscape' ? 'max-w-[297mm]' : 'max-w-[210mm]';
+
+      summaryBar.innerHTML = `
+        <span class="px-2.5 py-1 rounded bg-gray-100 text-gray-900">
+          Range: <strong>${formatCouponNumber(startNum, padDigits)}</strong> &ndash; <strong>${formatCouponNumber(endNum, padDigits)}</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-gray-100 text-gray-900">
+          Total Coupons: <strong>${totalCoupons}</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-gray-100 text-gray-900">
+          Layout: <strong>${rows} &times; ${cols}</strong> (${orientation})
+        </span>
+        <span class="px-2.5 py-1 rounded bg-black text-white">
+          Total A4 Sheets: <strong>${totalSheets}</strong>
+        </span>
+      `;
+
+      const fragment = document.createDocumentFragment();
+      let currentNumber = startNum;
+
+      for (let sheetIndex = 0; sheetIndex < totalSheets; sheetIndex++) {
+        const sheetWrapper = document.createElement('div');
+        sheetWrapper.className = 'mb-6 print:mb-0';
+
+        const sheetLabel = document.createElement('div');
+        sheetLabel.className = `no-print ${labelMaxWidthClass} mx-auto mb-1.5 flex items-center justify-between text-xs font-semibold text-gray-600 px-1`;
+        const firstOnSheet = currentNumber;
+        const lastOnSheet = Math.min(endNum, currentNumber + couponsPerSheet - 1);
+        sheetLabel.innerHTML = `
+          <span>A4 Sheet ${sheetIndex + 1} of ${totalSheets} (${orientation.toUpperCase()})</span>
+          <span>Coupons ${formatCouponNumber(firstOnSheet, padDigits)} &ndash; ${formatCouponNumber(lastOnSheet, padDigits)}</span>
+        `;
+        sheetWrapper.appendChild(sheetLabel);
+
+        const sheetEl = document.createElement('section');
+        sheetEl.className = `a4-sheet ${orientation}`;
+        sheetEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+        sheetEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        sheetEl.style.gap = `${couponGapMm}mm`;
+
+        for (let cellIndex = 0; cellIndex < couponsPerSheet; cellIndex++) {
+          if (currentNumber <= endNum) {
+            const formattedNum = formatCouponNumber(currentNumber, padDigits);
+            const couponEl = document.createElement('article');
+            couponEl.className = `coupon-cell ${borderClass}`;
+            couponEl.innerHTML = `
+              <!-- Two-Line Top Parish Name -->
+              <div class="coupon-parish-header" style="font-size: ${scale.parishFontPt}pt;">
+                <span class="coupon-parish-line1">Kolbe Franciscan Ashram, Aluva</span>
+                <!-- <span class="coupon-parish-line2">Aluva</span> -->
+              </div>
+
+              <!-- Body Below Header: Left Vertically-Centered Crib Sketch + Right Stacked Lines -->
+              <div class="coupon-body-row">
+                <div class="crib-sketch-box">
+                  ${cribVisualHtml}
+                </div>
+                <div class="coupon-right-stack">
+                  <div class="coupon-title-text" style="font-size: ${scale.titleFontPt}pt;">
+                    Christmas Coupon
+                  </div>
+                  <div class="coupon-number-text" style="font-size: ${scale.numberFontPt}pt;">
+                     ${formattedNum}
+                  </div>
+                  <div class="coupon-footer-text" style="font-size: ${scale.footerFontPt}pt;">
+                   Merry Christmas &amp;<br>
+                   Happy New Year
+                  </div>
+                </div>
+              </div>
+            `;
+            sheetEl.appendChild(couponEl);
+            currentNumber++;
+          } else {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'coupon-cell';
+            sheetEl.appendChild(emptyCell);
+          }
+        }
+
+        sheetWrapper.appendChild(sheetEl);
+        fragment.appendChild(sheetWrapper);
+      }
+
+      sheetsContainer.innerHTML = '';
+      sheetsContainer.appendChild(fragment);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSheets();
+
+      const inputs = ['startNum', 'endNum', 'rowsPerSheet', 'colsPerSheet', 'orientation', 'padDigits', 'borderStyle'];
+      inputs.forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', renderSheets);
+        el.addEventListener('change', renderSheets);
+      });
+
+      document.getElementById('generateBtn').addEventListener('click', renderSheets);
+      document.getElementById('printBtn').addEventListener('click', () => {
+        renderSheets();
+        window.print();
+      });
+    });
+  </script>
+</body>
+</html>
